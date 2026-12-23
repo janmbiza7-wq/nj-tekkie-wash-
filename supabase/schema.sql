@@ -84,8 +84,11 @@ create policy "Profiles can be read by owner or admin" on public.profiles
 for select to authenticated using (id = auth.uid() or public.is_nj_admin());
 
 drop policy if exists "Customers can update own basic profile" on public.profiles;
+
 create policy "Customers can update own basic profile" on public.profiles
-for update to authenticated using (id = auth.uid()) with check (id = auth.uid() and is_admin = false or public.is_nj_admin());
+for update to authenticated
+using (id = auth.uid() or public.is_nj_admin())
+with check (public.is_nj_admin() or (id = auth.uid() and is_admin = false));
 
 drop policy if exists "Customers create own bookings" on public.orders;
 create policy "Customers create own bookings" on public.orders
