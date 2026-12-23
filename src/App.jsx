@@ -176,7 +176,26 @@ function Booking({user}) {
     if(!user)throw new Error("Please sign in or create a member account before booking.");
     if(!isSupabaseConfigured)throw new Error("Supabase is not connected yet. Finish the setup guide first.");
     const code=`NJ${Date.now().toString().slice(-7)}`;
-    const {data,error}=await supabase.from("orders").insert({...form,customer_id:user.id,tracking_code:code,status:"booking_received"}).select().single();
+    const payload = {
+  customer_id: user.id,
+  tracking_code: code,
+  customer_name: form.name,
+  phone: form.phone,
+  email: form.email,
+  shoe_type: form.shoe_type,
+  shoe_color: form.shoe_color,
+  service_type: form.service_type,
+  collection_address: form.collection_address,
+  delivery_address: form.delivery_address || null,
+  notes: form.notes || null,
+  status: "booking_received"
+};
+
+const { data, error } = await supabase
+  .from("orders")
+  .insert(payload)
+  .select()
+  .single();
     if(error)throw error;setTracking(data.tracking_code);setMessage("Your booking has been submitted successfully.");
   }catch(err){setMessage(err.message)}finally{setBusy(false)}};
   return <PageShell><main className="inner-page container"><SectionTitle kicker="BOOK A COLLECTION" title="Let’s get your shoes booked in." text="Complete the form and we’ll confirm the collection details with you."/><div className="booking-layout"><form className="form-card booking-form" onSubmit={submit}>
